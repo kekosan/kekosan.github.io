@@ -1,23 +1,9 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
-<meta name="googlebot" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
-<style>
-:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-img{max-width:100%}
-[hidden]{display:none!important}
-</style>
-</head>
-<body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>セルレア大陸・旅鳩通信</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500&display=swap">
+</head><body>
 <style>
 /* Layout: 紹介 → 個人ステータス → 装備 → 同行冒険者 → 現在地と移動先 → 届いた手紙 → 好感度 → 判定 → ランダム表。空色の紙に群青のインク、金の封蝋。 */
 :root{
@@ -328,6 +314,7 @@ input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px so
 .qlist .qt{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;background:var(--gold-soft);color:var(--ink)}
 .qlist .qp{color:var(--cerulean);font-weight:700}
 .qlist .qbtns{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.deadnote{margin:0;padding:10px 14px;border:2px solid var(--rose);border-radius:10px;color:var(--rose);font-weight:700;background:var(--paper)}
 .lovehead{font-size:16px;margin:14px 0 4px}
 .here h3{font-size:clamp(22px,4vw,28px)}
 .ptype{font-family:var(--body);font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:10px;vertical-align:middle;border:1px solid currentColor}
@@ -653,7 +640,7 @@ input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px so
       <p>たぶんゴールは魔王を倒すこと。でもそれに縛られなくていい。森でキノコを採ったり、おいしいごはんを食べたり、ネームドNPCとキャッキャしても良い。伝説の武器を求めてもいい。名声と好感度を高めて誰かと結婚してもいい。フリーシナリオです！</p>
     </section>
 
-    <section class="sec-head" id="sys-aff"><h2>好感度</h2><p>出会うたびに＋1、一緒に冒険すると毎日＋1。＋5を超えると、相手の機嫌と魅力判定しだいで世間話・噂話・身の上話が聞けて、手紙に載ります。仲良くなるほど外見の描写が増え、口調も砕けていきます。贈り物は次に会ったときに渡します。</p></section>
+    <section class="sec-head" id="sys-aff"><h2>好感度</h2><p>出会うたびに＋1、一緒に冒険すると毎日＋1。＋5を超えると、相手の機嫌と魅力判定しだいで世間話・噂話・身の上話が聞けて、手紙に載ります。仲良くなるほど外見の描写が増え、口調も砕けていきます。贈り物は次に会ったときに渡します（1日に1個まで。予約がいくつかあれば、日を分けて渡します）。</p></section>
     <section class="panel aff">
       <div class="affrows" id="affrows"></div>
       <div class="giftform">
@@ -1128,6 +1115,8 @@ const TROPHIES=[
   {id:"marry",cat:"仲間",n:"誓いの日",d:"ネームド冒険者と結婚した",test:s=>!!s.spouse},
   {id:"firstlove",cat:"仲間",n:"初恋？",d:"アルヴァンとセレスを一緒にパーティに入れた",hide:true,test:s=>inParty(s,"alvan","seres")},
   {id:"smith1",cat:"依頼",n:"親方の一品",d:"鍛冶屋で装備を作ってもらった",test:s=>(s.smithed||0)>=1},
+  {id:"egret",cat:"仲間",n:"白鷺の名",d:"フェリオスを追ってきた刺客を退けた",hide:true,test:(s,t)=>!!(t&&t.tf&&t.tf.egret)},
+  {id:"ambush",cat:"依頼",n:"油断大敵",d:"街に着いたところを襲ってきた手練れの暗殺者を退けた",hide:true,test:(s,t)=>!!(t&&t.tf&&t.tf.ambush)},
   {id:"quest1",cat:"依頼",n:"はじめての依頼",d:"冒険者ギルドの依頼を果たした",test:s=>((s.questStats||{}).done||0)>=1},
   {id:"quest10",cat:"依頼",n:"ギルドの顔なじみ",d:"依頼を10回果たした",test:s=>((s.questStats||{}).done||0)>=10},
   {id:"quest30",cat:"依頼",n:"ギルドの看板冒険者",d:"依頼を30回果たした",test:s=>((s.questStats||{}).done||0)>=30},
@@ -1895,6 +1884,45 @@ const eff=(s,p,k,t)=>s.stats[k]+compMods(s,p,k,t).reduce((a,b)=>a+b.v,0);
 const KIND_LABEL={combat:"戦闘",dex:"軽業",int:"探索",cha:"交渉",talk:"会話",cook:"料理"};
 const REST_MAX=30,REST_START=15;
 const TABLES={
+ air:{label:"ダンジョンの空気",die:"表",note:"ダンジョンでは天気の代わりに振る。4割は共通、6割はそのダンジョンの種類（名前で決まる。竜・ノワ・ブランは重ねて混ざる）。",rows:[
+  {g:"共通",text:"中の空気はひんやりと乾いていた。"},
+  {g:"共通",text:"奥から、かすかに風が吹いてくる。どこかに外へ抜ける穴があるらしい。"},
+  {g:"共通",text:"しんと静まりかえっていた。自分の息づかいばかりが大きく聞こえる。"},
+  {g:"共通",text:"かびと古い土のにおいがした。"},
+  {g:"共通",text:"天井から、ぽたり、ぽたりと水が落ちる音がしていた。"},
+  {g:"共通",text:"松明の火が、ときどき何かに怯えるように揺れた。",fx:"探索 −10",effect:(s,t)=>t.add("int","揺れる松明",-10)},
+  {g:"共通",text:"空気がよどんで重い。息が詰まるようだった。",fx:"休息度 −1",effect:s=>{s.rest-=1}},
+  {g:"共通",text:"どこからか、澄んだ水のにおいがした。少しだけ気分が軽くなった。",fx:"休息度 ＋1",effect:s=>{s.rest+=1}},
+  {g:"洞窟・地下",text:"岩肌が濡れて光っていた。足元がつるつるとすべる。",fx:"軽業 −10",effect:(s,t)=>t.add("dex","濡れた岩",-10)},
+  {g:"洞窟・地下",text:"遠くで、小石がころころと転がり落ちる音がした。"},
+  {g:"洞窟・地下",text:"天井の割れ目から、ひとすじだけ外の光が差しこんでいた。"},
+  {g:"洞窟・地下",text:"壁の苔が、ぼんやりと青白く光っている。足元がよく見えた。",fx:"探索 ＋10",effect:(s,t)=>t.add("int","光る苔",10)},
+  {g:"火の洞",text:"むっとする熱気が、奥から吹きあがってくる。汗が止まらない。",fx:"休息度 −1",effect:s=>{s.rest-=1}},
+  {g:"火の洞",text:"岩の割れ目の向こうで、赤い溶岩がゆっくりと動いていた。"},
+  {g:"火の洞",text:"硫黄のにおいが鼻をついた。{pigeon}がしきりにくしゃみをしている。"},
+  {g:"遺跡・墓",text:"崩れた柱のあいだを、乾いた砂がさらさらと流れていた。"},
+  {g:"遺跡・墓",text:"壁画の人々が、松明の明かりの中でこちらを見ているようだった。"},
+  {g:"遺跡・墓",text:"香の残り香のような、甘く古いにおいが漂っていた。"},
+  {g:"遺跡・墓",text:"足音が石の回廊に響いて、誰かがついてくるように聞こえた。",fx:"休息度 −1",effect:s=>{s.rest-=1}},
+  {g:"城・砦",text:"破れた旗が、すきま風にはためいていた。"},
+  {g:"城・砦",text:"錆びた鎧が、壁ぎわに並んで立っていた。……動かない、はずだ。"},
+  {g:"城・砦",text:"崩れた窓から、外の空がちらりと見えた。中にいると、昼か夜かもわからない。"},
+  {g:"城・砦",text:"大広間に、昔の宴の名残のような、こわれた食器が散らばっていた。"},
+  {g:"神殿・聖堂",text:"高い天井のどこかで、羽ばたきの音がした。"},
+  {g:"神殿・聖堂",text:"色あせたステンドグラスから、まだらな光が床に落ちていた。"},
+  {g:"神殿・聖堂",text:"祭壇の前だけ、不思議と空気が澄んでいた。",fx:"休息度 ＋1",effect:s=>{s.rest+=1}},
+  {g:"神殿・聖堂",text:"祈りの声のような低い響きが、壁の奥から聞こえた気がした。"},
+  {g:"塔・迷宮",text:"階段がどこまでも続いていた。上っているのか下っているのか、わからなくなる。",fx:"休息度 −1",effect:s=>{s.rest-=1}},
+  {g:"塔・迷宮",text:"同じ曲がり角を、もう三度は見た気がした。"},
+  {g:"塔・迷宮",text:"壁の模様が、見るたびに少しずつ違っているようだった。",fx:"探索 −10",effect:(s,t)=>t.add("int","変わる壁の模様",-10)},
+  {g:"塔・迷宮",text:"窓のない部屋なのに、どこかで雷の音がした。"},
+  {g:"竜のすみか",text:"大きなものが寝息を立てているような、低い風の音が奥から響いてきた。"},
+  {g:"竜のすみか",text:"床に、人の背丈ほどもある鱗が一枚落ちていた。"},
+  {g:"竜のすみか",text:"生ぐさい、なまあたたかい空気だった。{pigeon}が羽をふくらませて縮こまった。",fx:"休息度 −1",effect:s=>{s.rest-=1}},
+  {g:"ノワ・ブラン",text:"灰のような粒が、音もなく宙を漂っていた。"},
+  {g:"ノワ・ブラン",text:"光が吸いこまれるように、松明の明かりが妙に届かない。",fx:"探索 −10",effect:(s,t)=>t.add("int","漆黒の瘴気",-10)},
+  {g:"ノワ・ブラン",text:"黒い靄が足元にまとわりついて、体が重かった。",fx:"休息度 −1",effect:s=>{s.rest-=1}},
+  {g:"ノワ・ブラン",text:"遠くで、誰かが名前を呼んだ気がした。振り向いても、誰もいなかった。"}]},
  weather:{label:"天気",die:"d12",note:"雰囲気づけ。一部は判定や鳩に影響。",rows:[
   {text:"空は抜けるような快晴だった。"},
   {text:"薄曇りで、旅には悪くない日和だった。"},
@@ -2080,7 +2108,7 @@ const TRAPS=[
    ng:(s,t)=>{const n=t.lastFumble?15:10;if(t.lastFumble)tf(t).bombDirect=true;hurt(s,t,n);return `爆風に吹き飛ばされ、壁に叩きつけられた。（HP−${n}${t.lastFumble?"・大失敗で直撃":""}）`}},
   {id:"warp",n:"転移の罠",text:"床に描かれた古い魔法陣が、足もとで青く光り始めた。",ok:"光が強まる前に、魔法陣の外へ転がり出た。",
    ng:(s,t)=>{tf(t).warp=true;if(s.dg)s.dg.prog=0;t.stopNow=true;return "視界が真っ白になり、気がつくとダンジョンの入口に立っていた。今日の探索は振り出しだ。（探索度0・今日の探索はここまで）"}}];
-const TABLE_ORDER=["weather","encounter","people_city","people_field","people_dungeon","ev_city","ev_field","ev_dungeon","find","pigeon_moment","pigeon"];
+const TABLE_ORDER=["weather","air","encounter","people_city","people_field","people_dungeon","ev_city","ev_field","ev_dungeon","find","pigeon_moment","pigeon"];
 // 国のつながり（作者の地図より）。数字は街道を進む日数。2は山道
 const ADJ={ma:{az:1,sh:1},az:{ma:1,sh:1,ga:2},sh:{ma:1,az:1,ox:1},ox:{sh:1,vi:2,nb:2},vi:{ox:2,ga:1},ga:{az:2,vi:1},nb:{ox:2}};
 const MAP_SPOT={ma:[26,21],az:[56,32.5],sh:[41.6,41.5],ga:[70.2,46.5],ox:[36.2,56.5],vi:[56.3,61],nb:[48.3,79]};
@@ -2178,11 +2206,19 @@ function makeQuest(s,city,rnd){
     if(pl.type==="dungeon")return {id,type:"explore",where:pl.n,need:1,got:0,title:`${pl.n}の踏破`,desc:`${pl.n}の探索を成功させて（探索度を探索達成度まで貯める）、中の様子を知らせてほしい。`,reward:18+dd(pl)*6+far(pl),days:10+far(pl)};
     return {id,type:"explore",where:pl.n,need:3,got:0,title:`${pl.n}の踏破`,desc:`${pl.n}を歩きまわって、地図の空白を埋めてほしい。（滞在中の調べものに3回成功）`,reward:12+dd(pl)*5+far(pl),days:9+far(pl)};
   }
-  const cities=COUNTRIES.filter(c=>c.id===C.id||roadDays(C.id,c.id)).flatMap(c=>c.places.filter(pl=>pl.type==="city"&&pl.n!==city.n));
-  if(!cities.length)return null;
-  const to=pick(cities,rnd),road=roadDays(C.id,to.country.id)||0,cl=pick(ESCORT_CLIENT,rnd),hp=10+Math.floor(rnd()*11);
-  return {id,type:"escort",to:to.n,client:cl.n,hp,hpMax:hp,title:`${cl.n}の護衛`,desc:`${cl.n}を、${to.n}まで送り届けてほしい。${cl.why}（護衛対象のHP ${hp}）`,reward:12+road*8+(to.country.id==="nb"?10:0),days:road+5};
+  // 護衛の行き先は、よその国の都市だけ（自国はノーリスクすぎるので）。隣の国が半分、遠い国が半分
+  const others=COUNTRIES.filter(c=>c.id!==C.id&&countryRoute(C.id,c.id));
+  const nearC=others.filter(c=>roadDays(C.id,c.id)),farC=others.filter(c=>!roadDays(C.id,c.id));
+  const tc=pick(farC.length&&rnd()<.5?farC:nearC.length?nearC:others,rnd);if(!tc)return null;
+  const to=pick(tc.places.filter(pl=>pl.type==="city"),rnd),rt=countryRoute(C.id,tc.id),cl=pick(ESCORT_CLIENT,rnd),hp=10+Math.floor(rnd()*11);
+  return {id,type:"escort",to:to.n,client:cl.n,hp,hpMax:hp,title:`${cl.n}の護衛`,desc:`${cl.n}を、${to.country.n}の${to.n}まで送り届けてほしい。${cl.why}（護衛対象のHP ${hp}・国境を${rt.hops}つ越える旅）`,reward:15+rt.days*8+rt.hops*4+(to.country.id==="nb"?10:0),days:rt.days+rt.hops*2+4};
 }
+// 国から国への最短の道のり（日数と、越える国境の数）
+function countryRoute(a,b){if(a===b)return {days:0,hops:0};
+  const best={[a]:{days:0,hops:0}},q=[a];
+  while(q.length){q.sort((x,y)=>best[x].days-best[y].days);const c=q.shift();
+    Object.keys(ADJ[c]||{}).forEach(n=>{const d=best[c].days+ADJ[c][n];if(!best[n]||d<best[n].days){best[n]={days:d,hops:best[c].hops+1};q.push(n)}})}
+  return best[b]||null}
 function makeBoard(s,pl,rnd){const b=[],act=(s.quests||[]).map(x=>x.title);for(let i=0;i<8&&b.length<3;i++){const q=makeQuest(s,pl,rnd);if(q&&!b.some(x=>x.title===q.title)&&!act.includes(q.title))b.push(q)}return b}
 const itemCount=(s,it)=>s.items.filter(x=>x===it).length;
 const questReady=(s,q)=>q.type==="gather"?itemCount(s,q.item)>=q.need:!!q.done;
@@ -2290,6 +2326,13 @@ function escortDay(s,t,q,here,kind){
     out.push({c:"grow",t:`〔${reportQuest(s,q,rnd)}〕`});t.hl.push(`${q.client}を護衛`);return;
   }
   if(here.type==="city"){if(rnd()<.3)out.push({c:"p",t:`${q.client}は、宿の窓から通りをじっと見ていた。「……今日は、誰もつけてきていませんよね？」`});return}
+  // 妨害の罠：護衛対象をさらおうとする連中が、道に仕掛けていく
+  if(here.type!=="dungeon"&&rnd()<(here.type==="road"?.3:.1)){
+    runEvent({check:{kind:"dex",dc:9},text:pick([`道に細い縄が張られていた。足を取らせて、${q.client}をさらうつもりらしい。`,"街道のまんなかに、枯れ草をかぶせた落とし穴が掘られていた。","水場の水が、妙なにおいがした。誰かが眠り薬を混ぜたらしい。","夜のうちに、荷物の革紐が何本も切られていた。","道しるべが、わざと反対向きに付けかえられていた。"],rnd),
+      ok:()=>pick(["先に気づいて、何ごともなくやり過ごした。",`${q.client}の手を引いて、うまくよけた。`],rnd),
+      ng:(s,t)=>{hurt(s,t,2);s.rest-=2;return "まんまと引っかかって、ひどく手間取った。（HP−2・休息度−2）"}},s,t);
+    if(s.hp<=0||s.rest<=-15)return;
+  }
   if(rnd()>=(here.type==="road"?.45:.3))return;
   if(!q.cmd&&rnd()<.2){
     out.push({c:"p",t:pick([`夜の闇から、黒ずくめの影がいくつも現れた。その真ん中に、仮面をつけた${"暗殺者の指揮官"}が立っていた。「その者を渡してもらおう」`,`${q.client}の背後に、音もなく黒い影が立った。暗殺者の指揮官だ。`],rnd)});
@@ -2307,6 +2350,78 @@ function escortDay(s,t,q,here,kind){
 // 都市で一日を終えると、達成した依頼をまとめて報告する
 function questReportCity(s,t){
   (s.quests||[]).slice().forEach(q=>{if(q.type!=="escort"&&questReady(s,q)){t.out.push({c:"grow",t:`〔冒険者ギルドに報告した。${reportQuest(s,q,t.rnd)}〕`});t.hl.push(`依頼「${q.title}」達成`)}});
+}
+
+// ================= 街に着いた油断を狙う暗殺者（keko案、2026-11-23） =================
+// 名声100以上で、HPが半分以下か休息度0以下のまま都市に着くと、30%で手練れの暗殺者（中ボス）に襲われる。
+// メルヴィかフェリオスが同行していると、半分の確率で気づいて避ける。運ばれてきた日は起きない
+const AMBUSH_OPEN=[
+ "門をくぐって、ほっと息をついた瞬間だった。人混みの中から、音もなく刃が伸びてきた。手練れの暗殺者だ。",
+ "宿の看板が見えたところで、背後の気配がふっと消えた。振り向くと、黒い外套の手練れの暗殺者が、静かに短刀を抜いていた。",
+ "広場の噴水で顔を洗おうとかがんだとき、水面に、自分のものではない影が映った。手練れの暗殺者だ。"];
+const AMBUSH_DODGE={
+ melvi:"「……つけられてるよ。三人、いや四人」 メルヴィが小声で言うと、足元の影がすっと伸びた。路地の暗がりから、誰かが慌てて立ち去る気配がした。",
+ ferios:"フェリオスが、何気なく{name}の腕を引いて道を変えた。「次の角に、同じ外套の者が二人。……今日は表通りを行きましょう」 背後で、小さな舌打ちが聞こえた気がした。"};
+const AMBUSH_AFTER={
+ melvi:[
+  "メルヴィが、逃げた暗殺者の落とした布切れを指でつまみ上げた。「靴底に布を巻いて、足音を消してる。街に入って気がゆるむところを狙うのも、教科書どおりだね」 それから、ちらりと{name}を見た。「名が売れると、こういう客も来るようになる。君を快く思わない誰かが、どこかにいるってことさ」",
+  "メルヴィは、暗殺者が消えた路地を眺めたまま言った。「依頼主は顔を出さない。払った金も、たどれないようにしてある。……私なら、そうする」 その顔は、少しも動かなかった。",
+  "「本気で殺すつもりなら、もっと静かにやる。今のは、半分は脅しだよ」 メルヴィが足元の影をしまいながら言った。「『お前を見ている』と知らせたい誰かがいる。……気をつけなよ。私の仕事が増える」"],
+ ferios:[
+  "フェリオスが、暗殺者の落とした短刀を拾い上げて眺めた。「柄の巻き方に癖があります。どこかの家で、きちんと仕込まれた者ですね」 眼鏡の奥の目が、わずかに細くなった。「あなたの名が広まるのを、快く思わない方がいるのでしょう」",
+  "「門をくぐった直後、人混み、日の傾きかけた時刻。……狙う側にとって、いちばん都合のいい瞬間です」 フェリオスは淡々と手帳に何かを書きつけた。「私でも、同じ場所を選びます」",
+  "フェリオスは、暗殺者が逃げた方角から目を離さなかった。「金で雇われた刃は、仕事が済むまで何度でも戻ってきます。……今夜は、宿の窓の鍵を確かめておきましょう」 それから、少しだけ声を落とした。「あなたを、こんなところで失うわけにはいきませんので」"]};
+
+// フェリオスを追う「鈎爪ある者」の刺客（keko案、2026-11-23）。フェリオスの好感度100以上で同行中、新しい場所に入った日に5%
+// 「エグレット」はフェリオスの暗殺者としての名。「鈎爪ある者」は、フェリオスが足抜けした暗殺者集団
+const EGRET_OPEN=[
+ "黒ずくめの影が、フェリオスの前に音もなく降り立った。「……その血で贖え、エグレット」",
+ "「我々の眼からは逃れられぬ」 どこからともなく声がして、黒い外套の手練れの暗殺者が現れた。その目は、フェリオスだけを見ていた。",
+ "背後で、低い声がした。「鈎爪ある者に背いた罰を」 振り向くと、手練れの暗殺者が、フェリオスの首筋に刃を向けていた。"];
+const EGRET_AFTER=[
+ "フェリオスは剣の血をぬぐいながら、首をかしげた。「エグレット？ 鳥の名前ですね。白鷺の仲間です。……人違いでしょう」 それきり、その話はしなかった。",
+ "「逃れられぬ、か……」 フェリオスは、暗殺者が消えた闇を見つめて小さくつぶやいた。それから眼鏡を押し上げ、いつもの顔に戻った。「失礼。独り言です」",
+ "フェリオスは手帳を開いて何かを書きかけ、ペンを止めた。白いページのまま、手帳を閉じる。「……書いても、仕方のないことでした」",
+ "「物騒な世の中ですね」 フェリオスは何事もなかったように、袖口の汚れを払った。「甘いものでも食べて、忘れましょう。……あなたも、今日のことは」 その指は、無意識に自分の手首の脈を測っていた。",
+ "フェリオスが、めずらしく長いあいだ黙っていた。やがて、{name}のほうを見ないまま言った。「鈎爪は、一度つかんだものを離しません。……それでも、私は戻りませんよ。ここに、居場所がありますので」"];
+function egretAmbush(s,t){
+  if(!isActive(t,"ferios")||(s.aff.ferios||0)<100||t.rnd()>=.05)return false;
+  t.out.push({c:"p",t:pick(EGRET_OPEN,t.rnd)});
+  if(miniBoss(s,t,"手練れの暗殺者",10)){
+    tf(t).egret=true;t.hl.push("フェリオスを狙う刺客を退ける");
+    t.out.push({c:"p",t:"暗殺者は短く舌打ちをして、煙のように消えた。"});
+    t.out.push({c:"talk",t:`フェリオス――${pick(EGRET_AFTER,t.rnd)}`});
+  } else t.out.push({c:"p",t:"暗殺者は、フェリオスの頬に浅い傷をひとつ残して闇に消えた。フェリオスは血をぬぐって、静かに言った。「……今日は、挨拶だけのようです」"});
+  flush(t);return true;
+}
+function cityAmbush(s,t,p){
+  if(s.fame<100||!(s.hp<=hpMax(s)/2||s.rest<=0)||t.rnd()>=.3)return;
+  const guard=["melvi","ferios"].filter(id=>isActive(t,id));
+  if(guard.length&&t.rnd()<.5){const id=pick(guard,t.rnd);t.out.push({c:"p",t:AMBUSH_DODGE[id]});t.hl.push("暗殺者の気配をかわす");return}
+  t.out.push({c:"p",t:pick(AMBUSH_OPEN,t.rnd)});
+  if(miniBoss(s,t,"手練れの暗殺者",10)){
+    tf(t).ambush=true;t.hl.push("手練れの暗殺者を退ける");
+    t.out.push({c:"p",t:"暗殺者は身をひるがえし、屋根の上へ消えた。石畳に、外套の切れ端だけが残っていた。（名声＋1）"});
+    if(guard.length){const id=pick(guard,t.rnd);t.out.push({c:"talk",t:`${NAMED[id].n}――${pick(AMBUSH_AFTER[id],t.rnd)}`})}
+  } else t.out.push({c:"p",t:"暗殺者は深追いせず、人混みに溶けるように消えた。……狙いは、まだ終わっていないのかもしれない。"});
+  flush(t);
+}
+// ダンジョンの空気の種類（名前で分ける）
+function airGroups(pl){
+  const n=pl.n,g=[];
+  if(/火山/.test(n))g.push("火の洞");
+  else if(/洞窟|坑|巣穴|うろ|水脈|蟻塚|採掘場/.test(n))g.push("洞窟・地下");
+  else if(/遺跡|墳墓|霊廟|王墓|墓所/.test(n))g.push("遺跡・墓");
+  else if(/城|砦/.test(n))g.push("城・砦");
+  else if(/神殿|聖堂|修道院/.test(n))g.push("神殿・聖堂");
+  else if(/塔|迷宮/.test(n))g.push("塔・迷宮");
+  if(/竜/.test(n))g.push("竜のすみか");
+  if(pl.country&&pl.country.id==="nb")g.push("ノワ・ブラン");
+  return g;
+}
+function rollAir(pl,rnd){
+  const R=TABLES.air.rows,g=airGroups(pl),own=R.filter(r=>g.includes(r.g)),com=R.filter(r=>r.g==="共通");
+  return pick(own.length&&rnd()>=.4?own:com,rnd);
 }
 function townToday(s,rnd){
   const pl=PLACES[s.loc];if(s.travel||pl.type!=="city")return null;
@@ -2402,7 +2517,10 @@ function runEvent(row,s,t){
 // ================= ネームドとの交流 =================
 function meet(s,id,t){
   s.met[id]=true;s.aff[id]++;
-  const q=s.gifts.filter(g=>g.npc===id);s.gifts=s.gifts.filter(g=>g.npc!==id);
+  // 贈り物は1日に1個まで（相手が誰でも）。残りの予約は、次に会った日に順番に渡す
+  if(t.giftDone)return;
+  const k=s.gifts.findIndex(g=>g.npc===id);if(k<0)return;
+  const q=s.gifts.splice(k,1);t.giftDone=true;
   q.forEach(g=>{
     const N=NAMED[id],idx=s.items.indexOf(g.item);
     if(idx<0){t.out.push({c:"p",t:`${N.n}に${g.item}を渡そうとしたが、荷物に見当たらなかった。`});return}
@@ -2576,6 +2694,8 @@ function playDay(s,seed){
     pigeon();return {out,rolls,ps,p,mates:mateLetters(t),hl:t.hl,where:s.loc};
   }
 
+  // 運ばれてきた都市の次の日も「着いた直後」として扱う
+  const carried=!!s.carried;s.carried=false;
   // 移動
   let mode="stay",here;
   const from=PLACES[s.loc];
@@ -2602,8 +2722,13 @@ function playDay(s,seed){
   const isLast=here.type==="last";t.isLast=isLast;
   t.mates=isLast?[]:s.buddies.filter(b=>whereOf(b)===here.n);
 
+  // 都市に着いた日（運ばれてきた次の日も）は、HPや休息度が減る出来事を出さない
+  const safeCity=kind==="city"&&(mode==="arrive"||carried);t.safeCity=safeCity;
   s.rest-=5; // 一日一回
-  const w=roll("weather");t.weather=w;if(w.effect&&here.type!=="last")w.effect(s,t);
+  const w=roll("weather");t.weather=w;
+  const air=kind==="dungeon"&&!isLast?rollAir(here,rnd):null;t.air=air;
+  if(air){(rolls.air=rolls.air||[]).push(TABLES.air.rows.indexOf(air));if(air.effect)air.effect(s,t)}
+  else if(w.effect&&here.type!=="last"&&!(safeCity&&/−/.test(w.fx||"")))w.effect(s,t);
   let open;
   if(mode==="road"){
     const way=s.travel.mtn?"険しい山道":"街道",when=s.travel.left>0?"到着はあさってになりそうだ。":"到着は明日になりそうだ。";
@@ -2611,7 +2736,7 @@ function playDay(s,seed){
   }
   else if(mode==="arrive")open=`${p.name}は今日、${withWho}${here.n}に着いた。${here.d}`;
   else open=`${p.name}は今日、${withWho}${here.n}で一日を過ごした。`;
-  out.push({c:"p",t:open+(isLast?pick(LAST_AIR,rnd):w.text)});
+  out.push({c:"p",t:open+(isLast?pick(LAST_AIR,rnd):air?air.text:w.text)});
   (t.buffs||[]).forEach(b=>out.push({c:"p",t:BUFF_LINE[b]}));
   questExpire(s,t);
 
@@ -2662,7 +2787,7 @@ function playDay(s,seed){
   // 撤退（倒れた・極度の疲労・大ボスに敗北）：同じ国のどこかの都市へ
   let fell=false;
   const toCity=(msg,safe)=>{let noPen=false;if(s.rest<=-15)tf(t).overwork=true;
-    const cities=t.C.places.filter(x=>x.type==="city"),c=pick(cities,rnd);
+    const cities=t.C.places.filter(x=>x.type==="city"),c=t.kind==="city"?t.here:pick(cities,rnd);
     fell=true;
     if(p.diff==="hard"&&s.hp<=0&&s.spouse&&namedParty.includes(s.spouse)&&!(s.gone||[]).includes(s.spouse)){
       const id=s.spouse;s.gone=[...(s.gone||[]),id];s.party=s.party.filter(x=>x!==id);s.hp=1;s.down=false;
@@ -2672,15 +2797,18 @@ function playDay(s,seed){
     }
     if(p.diff==="hard"&&s.hp<=0){s.dead=true;s.travel=null;s.dg=null;
       out.push({c:"p",t:"目の前が暗くなっていく。仲間の呼ぶ声が、遠く、遠くなっていった。"});return}
-    s.loc=c.n;s.travel=null;s.dg=null;
-    out.push({c:"p",t:`${msg}${c.n}まで${safe?"戻った":"運ばれた"}。`});
+    const same=c.n===s.loc;s.loc=c.n;s.travel=null;s.dg=null;s.carried=true;
+    out.push({c:"p",t:same?(s.down?`${msg}${c.n}の治療院に担ぎこまれた。`:`極度の疲労でその場に倒れこみ、${c.n}の宿に担ぎこまれた。`):`${msg}${c.n}まで${safe?"戻った":"運ばれた"}。`});
     if(!safe&&!noPen)deathPenalty(s,t,p,money0,items0);
   };
 
+  // 街に着いた油断を狙う暗殺者（運ばれてきた日は除く）
+  const entered=(mode==="arrive"&&!carried)||(mode==="road"&&!cont);
+  if(!(entered&&!isLast&&egretAmbush(s,t))&&kind==="city"&&mode==="arrive"&&!carried)cityAmbush(s,t,p);
   // 出来事
   t.k0=(t.kills||[]).length;
   {
-    const nEv=kind==="city"?1:kind==="dungeon"?5:3;
+    const nEv=s.hp<=0?0:kind==="city"?1:kind==="dungeon"?5:3;
     if(kind==="dungeon"){
       if(s.depth[here.n]===undefined)s.depth[here.n]=initDepth(here);
       if(!s.dg){s.dg={place:here.n,goal:5+Math.floor(rnd()*6),prog:0};out.push({c:"sumline",t:`〔${here.n}の探索を始めた。探索達成度 ${s.dg.goal}　探索進度 ${s.depth[here.n]}〕`})}
@@ -2692,7 +2820,8 @@ function playDay(s,seed){
         out.push({c:"p",t:kind==="dungeon"?`傷が深い。${p.name}は無理をせず、今日の探索を切り上げて安全な場所まで引き返した。（作戦：${tacticOf(p).n}）`:`傷が深い。${p.name}は無理をせず、今日はもう危ないところには近づかないことにした。（作戦：${tacticOf(p).n}）`});
         t.hl.push("無理せず引き返した");break}
       if(kind==="dungeon"&&s.depth[here.n]<=0){if(isLast){out.push({c:"p",t:"最奥の鏡の間。黒い衣の影が、玉座からゆっくりと立ち上がった。無数の鏡の中で、同じ影がいっせいにこちらを見た。"});namedParty.forEach(id=>{const line=lastReact(s,t,id);if(line)out.push({c:"talk",t:`${NAMED[id].n}――「${line}」`})})}bossFight(s,t,here,toCity);break}
-      t.np=namedParty;const ev=roll(isLast?"ev_last":"ev_"+kind);
+      t.np=namedParty;let ev=roll(isLast?"ev_last":"ev_"+kind);
+      if(t.safeCity)for(let k=0;k<20&&ev.check&&ev.check.kind!=="cha";k++)ev=roll("ev_city"); // 判定で疲れたり傷ついたりしない出来事だけ
       const r=runEvent(ev,s,t);
       if(isLast&&ev.label!=="仲間の鏡"&&namedParty.length&&rnd()<.4){const id=pick(namedParty,rnd),line=lastReact(s,t,id);if(line)out.push({c:"talk",t:`${NAMED[id].n}――「${line}」`})}
       if(kind==="dungeon"){
@@ -2980,6 +3109,7 @@ function shareText(res,day){
   const wins=out.filter(o=>o.c==="roll ok"&&/〔戦闘判定〕/.test(o.t)).length;if(wins)hl.push(`魔物を${wins}回退けた`);
   const dg=txt.match(/〔探索度 (\d+) \/ (\d+)/);if(dg)hl.push(`探索度${dg[1]}/${dg[2]}`);
   if(!hl.length){const w=out.find(o=>o.c==="p");hl.push("穏やかな一日")}
+  if(state&&state.dead&&day===state.day){const h=`【旅鳩通信】第${day}号 ${pc.name}［${diffName(pc.diff)}］：`;return h+`旅の終わり。${pc.name}は志半ばで力尽きた……(Dead End)　${pc.pigeon}は悲しげに鳴いた`+(state.cheat?"※しかしチートだ！":"")}
   const head=`【旅鳩通信】第${day}号 ${pc.name}${pc.diff&&pc.diff!=="futsu"?`［${diffName(pc.diff)}］`:""}＠${res.where||""}：`;
   const cheat=state&&state.cheat?"※しかしチートだ！":"",lim=140-clen(cheat);
   let body="";
@@ -3034,6 +3164,7 @@ function renderSheet(){try{renderHato()}catch(e){}
   renderGear();renderParty();renderLoc();renderTactic();renderTown();renderAff();renderQuests();
   const rr=document.getElementById("reroll");rr.disabled=acted||pc.diff==="hard";rr.title=pc.diff==="hard"?"ハードコアでは振り直せません":acted?"今日はもう買い物や雇用をしたので、振り直せません":"";
   ["next","next2","next3"].forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=!!s.dead;b.title=s.dead?"この冒険者の旅は終わりました":""}});
+  lockDead(s);
   renderZukan();
   saveGame();
 }
@@ -3094,7 +3225,17 @@ function renderDraft(){
 function refreshText(){if(lastRes)renderLetter(lastRes,lastSeed);else renderSheet()}
 const modChips=m=>STATS.filter(x=>m[x.k]).map(x=>`<span class="mod${m[x.k]<0?" neg":""}">${x.l}${m[x.k]>0?"+":"−"}${Math.abs(m[x.k])}</span>`).join("");
 // 一日の手紙のあとに行う操作（買い物・雇用・装備・贈り物）。翌日から反映
-function act(fn,msg){fn(state);acted=true;if(msg)document.getElementById("townnote").textContent=msg;renderSheet()}
+// ハードコアで旅が終わったあとは、移動・買う・結婚・贈り物をできなくする（キャラメイクで新しく始めるまで）
+function lockDead(s){
+  ["tab-move","tab-shop"].forEach(id=>{const pane=document.getElementById(id);if(!pane)return;
+    let n=pane.querySelector(".deadnote");
+    if(s.dead&&!n){n=document.createElement("p");n.className="deadnote";n.textContent="この冒険者の旅は終わりました。ステータスタブのキャラメイクから、新しい冒険者で旅立ってください。";pane.prepend(n)}
+    if(!s.dead&&n)n.remove();
+    if(s.dead)pane.querySelectorAll("button,select,input").forEach(e=>{if(!e.disabled){e.disabled=true;e.dataset.deadlock="1"}})});
+  if(s.dead)document.querySelectorAll("#tab-system .giftform button,#tab-system .giftform select,[data-marry]").forEach(e=>{if(!e.disabled){e.disabled=true;e.dataset.deadlock="1"}});
+  else document.querySelectorAll("[data-deadlock]").forEach(e=>{e.disabled=false;delete e.dataset.deadlock});
+}
+function act(fn,msg){if(state.dead)return;fn(state);acted=true;if(msg)document.getElementById("townnote").textContent=msg;renderSheet()}
 function renderGear(){
   const s=state,box=document.getElementById("gear");
   box.innerHTML=GEAR_ORDER.map(sl=>{
@@ -3344,7 +3485,7 @@ function renderTables(){
     const ol=document.createElement("ol");
     T.rows.forEach((r,i)=>{
       const li=document.createElement("li");if(lastRolls[key]&&lastRolls[key].includes(i))li.className="hit";
-      const txt=r.label||(typeof r.text==="string"?r.text:"");
+      const txt=(r.g?`［${r.g}］`:"")+(r.label||(typeof r.text==="string"?r.text:""));
       const ck=r.check?`<span class="ck">${KIND_LABEL[r.check.kind]} 目標${r.check.dc}</span>`:"";
       li.innerHTML=`<span class="n">${i+1}</span><span>${ck}${esc(txt)}${r.fx?`<span class="fx">効果：${esc(r.fx)}</span>`:""}</span>`;
       ol.appendChild(li);
@@ -3399,7 +3540,7 @@ document.getElementById("giftbtn").addEventListener("click",()=>{
   const npc=document.getElementById("giftnpc").value,item=document.getElementById("giftitem").value;
   if(!npc||!item)return;
   act(s=>{s.gifts.push({npc,item})});
-  document.getElementById("giftnote").textContent=`${NAMED[npc].n}に${item}を渡す予定です。次に会ったとき（同行中なら翌日）に渡します。`;
+  document.getElementById("giftnote").textContent=`${NAMED[npc].n}に${item}を渡す予定です。次に会ったとき（同行中なら翌日）に渡します。贈り物は1日に1個までで、予約がいくつかあるときは順番に渡します。`;
 });
 // ================= タブ =================
 const TABS=["letter","status","move","shop","zukan","system"];
@@ -4112,5 +4253,4 @@ document.addEventListener("click",e=>{
   const paint=()=>{b.textContent=`効果音：${SFX.on?"オン":"オフ"}`;b.setAttribute("aria-pressed",SFX.on)};paint();
   b.addEventListener("click",()=>{SFX.on=!SFX.on;try{localStorage.setItem("tabihato-sound",SFX.on?"on":"off")}catch(e){}paint();sfx("tap")});})();
 </script>
-</body>
-</html>
+</body></html>
