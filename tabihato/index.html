@@ -659,7 +659,7 @@ input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px so
       <div><h3>基本</h3>
         <p class="formula">1d100 ≦ 成功率（基本＋能力値＋補正）</p>
         <p>基本の成功率は、やさしい60・ふつう40・むずかしい20・大ボス10。そこに能力値（0〜100）と補正を足し、5〜95％に収めます。01〜05は大成功、96〜00は大失敗。フィールドとダンジョンでは土地の難易度1につき−10％、亡国ノワ・ブランではさらに−20％（ただし別の次元である魔鏡の迷宮では、難易度ヌルゲー・ゆったり・ふつうならかからない）。会話と料理には影響しません。</p>
-        <p><b>大技</b>：大ボスは2ラウンド目から、ときどき大技の構えをとります。技巧の判定（基本40）に成功すると完全回避して、すれ違いざまに一撃を返す（ボスの体力−1）。失敗すると、ふつうの反撃の1.5倍のダメージ。</p>
+        <p><b>大技</b>：大ボスは2ラウンド目から、ときどき大技の構えをとります。大技には種類があり、<b>物理</b>は腕力か体力の高いほうで受け止め、<b>魔法</b>は魔力で防ぎ、<b>素早い</b>は技巧でかわします（どれも基本40）。物理と魔法の大技は、半分の確率で技巧でかわす判定になります。成功すると大技を防いで一撃を返し（ボスの体力−1）、失敗するとふつうの反撃の1.5倍のダメージ。黒衣の魔王は、三つの種類を順番に使ってきます。</p>
         <p><b>絆の力</b>：黒衣の魔王との戦いでは、好感度50以上の同行ネームドひとりにつき成功率＋10。</p></div>
       <div><h3>判定の種類</h3>
         <p><b>戦闘</b>：腕力か魔力の高いほう。失敗でHPが減る。<br><b>HPの回復</b>：宿に泊まると＋10、野宿・野営で＋3、おいしいごはんで＋1。傷薬（道具屋で銀貨15）は移動タブからいつでも使えてHP＋3。<br><b>交渉・会話</b>：魅力。<br><b>探索</b>：知恵。<b>軽業</b>：技巧。<br>体力は判定に使わず、最大HP（10＋体力÷5）になります。<br><b>成長</b>：判定に成功するたび、（100−能力値）×0.3％の確率でその能力が＋1。無職は1.5倍。</p></div>
@@ -1460,6 +1460,19 @@ const BOSS_MOVES={
  "マースの魔塔":"歪める刻の黒衣卿が、砂時計をひっくり返した。時間がゆがみ、四方から同じ魔弾が何発も迫ってくる！",
  "死海の遺跡":"原罪の王子のシャドウが、音もなく分身した。どれが本物かわからない影の刃が、いっせいに迫る！",
  "ペンタ・ノワの魔鏡の迷宮":"黒衣の魔王が、玉座の間の鏡すべてに手をかざした。無数の鏡から、黒い光の刃が一点に向かって放たれる！"};
+// 大技の種類（keko案、2026-11-30）：物理＝腕力か体力の高いほうで受け止める／魔法＝魔力で防ぐ／素早い＝技巧でかわす。
+// 物理と魔法の大技は、半分の確率で技巧でかわす判定になる。黒衣の魔王は物理→魔法→素早いの順に使ってくる
+const BOSS_MOVE_TYPE={"辺境の遺跡": "物理", "廃坑跡地": "素早い", "地底湖の洞窟": "素早い", "蒼き獅子の古城": "物理", "朱塗りの迷宮": "素早い", "火喰い鳥の巣穴": "魔法", "紅蓮の火山洞": "魔法", "緋色の竜の砦": "物理", "黄昏の墳墓": "魔法", "旧琥珀採掘場": "物理", "雷鳴の塔": "魔法", "金獅子帝の霊廟": "物理", "古木のうろ": "物理", "蔦の絡まる神殿": "素早い", "翡翠の地下水脈": "魔法", "深緑竜の寝床": "魔法", "砂に沈んだ王墓": "素早い", "錆鉄の砦跡": "物理", "焦茶の大蟻塚": "物理", "黄砂の大蛇の神殿": "物理", "紫水晶の洞窟": "素早い", "封印の地下聖堂": "物理", "宵闇の修道院跡": "魔法", "紫紺の竜の大聖堂": "魔法", "亡都ノワ・ブラン城": "物理", "アイボリアの墓所": "魔法", "屍竜の洞窟": "魔法", "マースの魔塔": "素早い", "死海の遺跡": "素早い", "ペンタ・ノワの魔鏡の迷宮": "混合"};
+const MOVE_GUARD={
+ dex:{kind:"dex",label:"大技を見切る",ok:null,ng:"かわしきれず、まともに受けてしまった。"},
+ guard:{kind:"guard",label:"大技を受け止める",ok:["盾を構えて、真正面から受け止めた！","足を踏んばって、力ずくで押し返した！","体ごとぶつかって、大技の勢いを殺した！"],ng:"受け止めきれず、吹き飛ばされた。"},
+ mag:{kind:"mag",label:"大技を魔力で防ぐ",ok:["魔力の障壁を張って、大技をはじき返した！","魔力をこめた一撃で、大技を打ち消した！","とっさに唱えた呪文が、大技の勢いをそらした！"],ng:"障壁ごと打ち破られた。"}};
+function moveGuard(type,rnd){
+  if(!MOVE_GUARD.dex.ok)MOVE_GUARD.dex.ok=DODGE_OK;
+  if(type==="素早い")return MOVE_GUARD.dex;
+  if(rnd()<.5)return MOVE_GUARD.dex;
+  return type==="物理"?MOVE_GUARD.guard:MOVE_GUARD.mag;
+}
 const BOSS_MOVE_ANY=["が大きく息を吸いこんだ。とてつもない一撃が来る！","の気配が、急にふくれあがった。大技が来る！"];
 const DODGE_OK=["紙一重で身をひるがえした！ 大技は空を切った。","とっさに転がって、ぎりぎりでかわした！","攻撃の筋を見切って、ひらりと跳んだ！"];
 // 夜の歌（吟遊詩人の主人公／リベルタ）：宿に泊まらなかった夜、休息度＋1
@@ -1937,7 +1950,7 @@ const eff=(s,p,k,t)=>s.stats[k]+compMods(s,p,k,t).reduce((a,b)=>a+b.v,0);
 </script>
 <script>
 // ================= ランダム表 =================
-const KIND_LABEL={combat:"戦闘",dex:"軽業",int:"探索",cha:"交渉",talk:"会話",cook:"料理"};
+const KIND_LABEL={guard:"受け止め",mag:"魔力",combat:"戦闘",dex:"軽業",int:"探索",cha:"交渉",talk:"会話",cook:"料理"};
 const REST_MAX=30,REST_START=15;
 const TABLES={
  air:{label:"ダンジョンの空気",die:"表",note:"ダンジョンでは天気の代わりに振る。4割は共通、6割はそのダンジョンの種類（名前で決まる。竜・ノワ・ブランは重ねて混ざる）。",rows:[
@@ -2559,6 +2572,7 @@ function check(s,t,ck){
   const p=t.p,rnd=t.rnd;
   let k=ck.kind;
   if(k==="combat")k=eff(s,p,"str",t)>=eff(s,p,"mag",t)?"str":"mag";
+  else if(k==="guard")k=eff(s,p,"str",t)>=eff(s,p,"vit",t)?"str":"vit";
   else if(k==="cook")k=eff(s,p,"dex",t)>=eff(s,p,"int",t)?"dex":"int";
   else if(k==="talk")k="cha";
   const statLabel=STATS.find(x=>x.k===k).l;
@@ -3133,10 +3147,12 @@ function bossFight(s,t,here,toCity){
     round++;
     // 大技：2ラウンド目から、1/3で構える。技巧で見切る
     if(round>1&&t.rnd()<1/3){
-      t.out.push({c:"p",t:`【大技】${BOSS_MOVES[here.n]||B.n+pick(BOSS_MOVE_ANY,t.rnd)}`});
-      const d=check(s,t,{kind:"dex",dc:9,label:"大技を見切る"});s.rest-=1;
-      if(d.ok){bhp-=1;t.out.push({c:"p",t:`${pick(DODGE_OK,t.rnd)}そのまま、すれ違いざまに一撃を返した！〔完全回避＆反撃・${B.n}の残り体力 ${Math.max(0,bhp)}〕`});const g=[];gainExp(s,d.k,g);g.forEach(x=>t.out.push(x));if(bhp<=0){win=true;break}}
-      else{const before=s.hp;hurt(s,t,Math.ceil(dmg*1.5));t.out.push({c:"p",t:`かわしきれず、まともに受けてしまった。（HP ${before} → ${Math.max(0,s.hp)}）`})}
+      let mt=BOSS_MOVE_TYPE[here.n]||"素早い";if(mt==="混合"){mt=["物理","魔法","素早い"][(t.moveN||0)%3];t.moveN=(t.moveN||0)+1}
+      const G=moveGuard(mt,t.rnd);
+      t.out.push({c:"p",t:`【大技・${mt}】${BOSS_MOVES[here.n]||B.n+pick(BOSS_MOVE_ANY,t.rnd)}`});
+      const d=check(s,t,{kind:G.kind,dc:9,label:G.label});s.rest-=1;
+      if(d.ok){bhp-=1;t.out.push({c:"p",t:`${pick(G.ok,t.rnd)}${G.kind==="dex"?"そのまま、すれ違いざまに":"すかさず、"}一撃を返した！〔大技を防いで反撃・${B.n}の残り体力 ${Math.max(0,bhp)}〕`});const g=[];gainExp(s,d.k,g);g.forEach(x=>t.out.push(x));if(bhp<=0){win=true;break}}
+      else{const before=s.hp;hurt(s,t,Math.ceil(dmg*1.5));t.out.push({c:"p",t:`${G.ng}（HP ${before} → ${Math.max(0,s.hp)}）`})}
       if(s.hp>0&&s.hp<hpMax(s)&&isActive(t,"iselia")&&t.rnd()<.5){heal(s,2);t.out.push({c:"p",t:"イセリアの祈りが光となって降りそそいだ。（巫女の祈り・HP＋2）"})}
       if(s.hp<=0||s.rest<=-15)break;
       if(tooHurt(s,pc)){fled=true;if(s.hp<=hpMax(s)*.2)tf(t).crawl=true;break}
